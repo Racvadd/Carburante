@@ -1114,11 +1114,14 @@
         const isLatest = (currentPage === 1 && index === 0);
         const badge = isLatest ? `<span class="tag">Ultimo</span>` : '';
 
-        const actions = isLatest ? `
+        // Ogni rifornimento si può correggere o eliminare: il server riceve il numero di riga
+        // e controlla che contenga ancora gli stessi km prima di scrivere.
+        const riga = Number(record._riga) || '';
+        const actions = `
           <div class="rec-actions">
-            <button type="button" onclick="openEdit()" class="btn">${ic('edit', 'sm')}Modifica</button>
-            <button type="button" onclick="openDelete()" class="btn">${ic('trash', 'sm')}Elimina</button>
-          </div>` : '';
+            <button type="button" onclick="openEdit(${riga})" class="btn">${ic('edit', 'sm')}Modifica</button>
+            <button type="button" onclick="openDelete(${riga})" class="btn">${ic('trash', 'sm')}Elimina</button>
+          </div>`;
 
         const card = document.createElement('article');
         card.className = 'rec' + (isLatest ? ' latest' : '');
@@ -1511,10 +1514,10 @@
       loadData(true);
     }
 
-    async function fetchLastRecord(onOk) {
-      showSheet('<div class="sheet-loading pulse">Carico l’ultimo rifornimento…</div>');
+    async function fetchRecord(row, onOk) {
+      showSheet('<div class="sheet-loading pulse">Carico il rifornimento…</div>');
       try {
-        const rec = await apiCall('getLast');
+        const rec = row ? await apiCall('getRecord', { row }) : await apiCall('getLast');
         if (!rec) {
           closeSheet();
           showToast('Nessun rifornimento trovato', 'warn');
@@ -1528,8 +1531,14 @@
       }
     }
 
-    function openEdit() { fetchLastRecord(renderEditSheet); }
-    function openDelete() { fetchLastRecord(renderDeleteSheet); }
+    function openEdit(row) { fetchRecord(row, renderEditSheet); }
+    function openDelete(row) { fetchRecord(row, renderDeleteSheet); }
+
+    function titoloRecord(rec, verbo) {
+      return rec.isLast === false
+        ? verbo + ' il rifornimento del ' + formatDateIT(rec.data)
+        : verbo + ' l’ultimo rifornimento';
+    }
 
     let edTipo = 'Pieno';
     function setEdTipo(t) {
@@ -1539,7 +1548,7 @@
 
     function renderEditSheet(rec) {
       showSheet(`
-        ${sheetHead('Modifica l’ultimo rifornimento')}
+        ${sheetHead(titoloRecord(rec, 'Modifica'))}
         <div class="form-grid">
           <div class="span-2">
             <label for="ed_data" class="${LABEL_CLASS}">Data</label>
@@ -1592,8 +1601,12 @@
       if (!warn || !sheetRecord) return;
       const km = parseNum(document.getElementById('ed_km').value);
       const prev = sheetRecord.prevKm;
+      const next = sheetRecord.nextKm;
       if (prev !== null && prev !== undefined && !isNaN(km) && km <= prev) {
         warn.textContent = 'I km (' + km.toLocaleString('it-IT') + ') sono pari o inferiori al rifornimento precedente (' + Number(prev).toLocaleString('it-IT') + ').';
+        warn.classList.remove('hidden');
+      } else if (next !== null && next !== undefined && !isNaN(km) && km >= next) {
+        warn.textContent = 'I km (' + km.toLocaleString('it-IT') + ') superano quelli del rifornimento successivo (' + Number(next).toLocaleString('it-IT') + '): non si può salvare.';
         warn.classList.remove('hidden');
       } else {
         warn.classList.add('hidden');
@@ -1625,7 +1638,7 @@
       if (extras.note) payload.note = document.getElementById('ed_note').value;
 
       try {
-        await apiCall('updateLast', { formData: payload, expected });
+        await apiCall('updateRecord', { formData: payload, expected });
         closeSheet();
         buzz(40);
         showToast('Rifornimento aggiornato');
@@ -1642,14 +1655,16 @@
       const litri = Number(rec.litri);
       const prezzo = Number(rec.prezzo);
       showSheet(`
-        ${sheetHead('Eliminare l’ultimo rifornimento?')}
+        ${sheetHead(titoloRecord(rec, 'Eliminare') + '?')}
         <dl class="summary">
           <div><dt>Data</dt><dd>${esc(formatDateIT(rec.data))}</dd></div>
           <div><dt>Km totali</dt><dd>${isNaN(Number(rec.km)) ? esc(rec.km) : Number(rec.km).toLocaleString('it-IT')}</dd></div>
           <div><dt>Litri</dt><dd>${isNaN(litri) ? esc(rec.litri) : litri.toLocaleString('it-IT')}</dd></div>
           <div><dt>Prezzo al litro</dt><dd>${isNaN(prezzo) ? esc(rec.prezzo) : prezzo.toFixed(3).replace('.', ',') + ' €'}</dd></div>
         </dl>
-        <p class="warn-text">La riga viene svuotata nel foglio. Dall’app non si può annullare.</p>
+        <p class="warn-text">${rec.isLast === false
+          ? 'La riga viene tolta dal foglio e i rifornimenti successivi risalgono di una riga. Dall’app non si può annullare.'
+          : 'La riga viene svuotata nel foglio. Dall’app non si può annullare.'}</p>
         <div class="btn-row">
           <button type="button" onclick="closeSheet()" class="btn">Annulla</button>
           <button type="button" id="del_confirm" onclick="confirmDelete()" class="btn btn-danger">${ic('trash', 'sm')}Elimina</button>
@@ -1665,7 +1680,7 @@
       btn.textContent = 'Elimino…';
 
       try {
-        await apiCall('deleteLast', { expected });
+        await apiCall('deleteRecord', { expected });
         closeSheet();
         buzz(40);
         showToast('Rifornimento eliminato');
@@ -1690,7 +1705,7 @@
 
     function buildCsv() {
       const keys = [];
-      globalHistoricalData.forEach(r => Object.keys(r).forEach(k => { if (k !== 'Anno' && !keys.includes(k)) keys.push(k); }));
+      globalHistoricalData.forEach(r => Object.keys(r).forEach(k => { if (k !== 'Anno' && k !== '_riga' && !keys.includes(k)) keys.push(k); }));
       const lines = [keys.map(csvEscape).join(';')];
       globalHistoricalData.forEach(r => lines.push(keys.map(k => csvEscape(r[k])).join(';')));
       return '\uFEFF' + lines.join('\r\n');
