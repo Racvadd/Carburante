@@ -3,8 +3,8 @@
   "short_name": "Consumi",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0b1220",
+  "background_color": "#100e0d",
+  "theme_color": "#100e0d",
   "icons": [
     {
       "src": "icon.png",

@@ -3,297 +3,617 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#100e0d">
+  <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Consumi">
+  <meta name="description" content="Registro dei rifornimenti con consumi, spesa e andamento nel tempo.">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.png">
   <title>Monitoraggio Consumi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    html, body { overscroll-behavior-y: none; }
-    body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    /* Hallmark · v2.0.0 · theme: darkroom (by request, sibling of CineCatalogo) · darkroom: amber · posture: restrained · shape: app screen · redesign: full · scope: app · signature: the refuel sheet, cost and efficiency set as hairline figures while you type · deal: by request */
+    /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, same system as CineCatalogo by request; varied the accent and recomposed every screen */
+    /* Hallmark · dismissed F4 · .nav-btn-desktop.active is the current-tab tint, not a button; .btn-danger lives only in the delete sheet; .btn-primary is the one filled primary per screen */
+    /* Hallmark · dropped the Tailwind CDN and the per-tab colours (blue, indigo, purple, emerald) · the theme sets one amber signal; Tailwind rebuilt the page on every load */
 
-    main.main-pad { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-    @media (min-width: 768px) { main.main-pad { padding-bottom: 2rem; } }
+    :root {
+      color-scheme: dark;
 
-    .top-safe { padding-top: env(safe-area-inset-top); }
-    .sheet-safe { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
-    .sheet-in { animation: sheetIn .22s ease-out; }
-    @keyframes sheetIn { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-    .nav-safe { padding-bottom: env(safe-area-inset-bottom); }
+      /* Darkroom, colourway amber */
+      --color-paper: oklch(12.5% 0.008 55);
+      --color-paper-2: oklch(16% 0.009 55);
+      --color-paper-3: oklch(20.5% 0.01 55);
+      --color-paper-4: oklch(25% 0.011 55);
+      --color-bar: oklch(14% 0.008 55);
+      --color-ink: oklch(92% 0.012 78);
+      --color-ink-2: oklch(80% 0.012 75);
+      --color-muted: oklch(66% 0.012 65);
+      --color-rule: oklch(29% 0.01 55);
+      --color-rule-strong: oklch(40% 0.012 60);
+      --color-accent: oklch(73% 0.15 58);
+      --color-accent-hover: oklch(78% 0.14 62);
+      --color-accent-deep: oklch(50% 0.11 52);
+      --color-accent-ink: oklch(14% 0.01 55);
+      --color-focus: oklch(78% 0.16 58);
+      --color-good: oklch(78% 0.11 150);
+      --color-bad: oklch(72% 0.15 28);
+      --color-danger-fill: oklch(52% 0.17 28);
+      --color-danger-ink: oklch(97% 0.01 70);
+      --color-scrim: oklch(8% 0.006 55 / 0.72);
+      --color-selection: oklch(73% 0.15 58 / 0.3);
+      --color-chart-bar: oklch(42% 0.012 60);
+      --color-chart-grid: oklch(26% 0.01 55);
 
-    #toastHost { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
-    @media (min-width: 768px) { #toastHost { bottom: 2rem; } }
-    .toast-in { animation: toastIn .22s ease-out; }
-    @keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      --font-display: "Sofia Sans Extra Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
+      --font-body: "Barlow", ui-sans-serif, system-ui, sans-serif;
 
-    .view-section { animation: fadeIn .18s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      /* scala 1.2 da 16px */
+      --text-xs: 0.8125rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-md: 1.2rem;
+      --text-lg: 1.44rem;
+      --text-xl: 1.728rem;
+      --text-2xl: 2.074rem;
+      --text-3xl: 2.488rem;
+      --text-figure: 2.986rem;
 
-    @media (prefers-color-scheme: dark) {
-      :root { color-scheme: dark; }
-      body.bg-slate-100 { background-color: #0b1220 !important; color: #e2e8f0; }
-      ::-webkit-scrollbar-thumb { background: #334155; }
-      .bg-white { background-color: #111827 !important; }
-      .bg-slate-50, .bg-slate-100 { background-color: #1a2333 !important; }
-      .bg-slate-50\/50 { background-color: rgba(26,35,51,.5) !important; }
-      .bg-slate-200 { background-color: #374151 !important; }
-      .bg-slate-800 { background-color: #334155 !important; }
-      .border-slate-100, .border-slate-200 { border-color: #1f2a3d !important; }
-      .border-slate-300 { border-color: #334155 !important; }
-      .text-slate-900, .text-slate-800 { color: #f1f5f9 !important; }
-      .text-slate-700, .text-slate-600 { color: #cbd5e1 !important; }
-      .text-slate-500 { color: #94a3b8 !important; }
-      .text-slate-400 { color: #8392a8 !important; }
-      .shadow-sm, .shadow-md { box-shadow: none !important; }
-      input::placeholder { color: #64748b; }
-      .bg-emerald-50 { background-color: rgba(16,185,129,.16) !important; }
-      .bg-emerald-100 { background-color: rgba(16,185,129,.22) !important; }
-      .text-emerald-600, .text-emerald-700 { color: #34d399 !important; }
-      .border-emerald-400 { border-color: #10b981 !important; }
-      .bg-amber-50 { background-color: rgba(245,158,11,.14) !important; }
-      .bg-amber-100 { background-color: rgba(245,158,11,.22) !important; }
-      .text-amber-700, .text-amber-800 { color: #fbbf24 !important; }
-      .border-amber-200 { border-color: rgba(245,158,11,.35) !important; }
-      .bg-red-50 { background-color: rgba(239,68,68,.15) !important; }
-      .bg-red-100 { background-color: rgba(239,68,68,.22) !important; }
-      .text-red-600, .text-red-700 { color: #f87171 !important; }
-      .bg-blue-50 { background-color: rgba(59,130,246,.14) !important; }
-      .border-blue-100 { border-color: rgba(59,130,246,.3) !important; }
-      .text-blue-700 { color: #93c5fd !important; }
-      .text-blue-400 { color: #60a5fa !important; }
-      .hover\:bg-slate-50:hover { background-color: #1a2333 !important; }
-      .active\:bg-slate-50:active { background-color: #1a2333 !important; }
+      --space-2xs: 2px;
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 12px;
+      --space-lg: 16px;
+      --space-xl: 24px;
+      --space-2xl: 32px;
+      --space-3xl: 48px;
+
+      --rule-hair: 1px;
+      --ctl-h: 44px;
+      --ctl-h-sm: 36px;
+      --field-h: 56px;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+
+      --nav-h: 64px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --measure: 1040px;
+
+      --z-header: 30;
+      --z-nav: 50;
+      --z-sheet: 70;
+      --z-toast: 80;
     }
 
-    .field { font-size: 1.5rem; }
-    @media (min-width: 768px) { .field { font-size: 1.75rem; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { overflow-x: clip; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
+    body {
+      height: 100dvh; display: flex; flex-direction: column;
+      overflow: clip; overflow-x: clip;
+      background: var(--color-paper); color: var(--color-ink);
+      font-family: var(--font-body); font-size: var(--text-base); line-height: 1.5;
+      -webkit-font-smoothing: antialiased; font-synthesis: none;
+      caret-color: var(--color-accent);
+    }
+    ::selection { background: var(--color-selection); }
+    .hidden { display: none !important; }
+    button, input, select { font: inherit; color: inherit; }
+    b, strong { font-weight: 600; }
+    * { scrollbar-width: thin; scrollbar-color: var(--color-rule-strong) transparent; }
+
+    :where(button, a, input, select, [tabindex]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .field:focus-visible, .input:focus-visible { outline-offset: -2px; }
+
+    .ic { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .ic.sm { width: 16px; height: 16px; }
+    .ic.lg { width: 24px; height: 24px; }
+    .spinning { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TESTATA */
+    .topbar {
+      flex-shrink: 0; z-index: var(--z-header);
+      padding-top: var(--safe-t);
+      background: var(--color-bar); color: var(--color-ink);
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+    .topbar-inner {
+      max-width: var(--measure); margin: 0 auto;
+      min-height: 56px; padding: 0 var(--space-lg);
+      display: flex; align-items: center; gap: var(--space-lg);
+    }
+    .wordmark { display: flex; align-items: center; gap: var(--space-sm); margin-right: auto; }
+    .wordmark .ic { color: var(--color-accent); width: 22px; height: 22px; }
+    .wordmark h1 {
+      font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl);
+      text-transform: uppercase; line-height: 1; letter-spacing: 0.01em; text-wrap: balance;
+    }
+    .tabs-desktop { display: none; gap: var(--space-xs); }
+    .nav-btn-desktop {
+      min-height: 40px; padding: 0 var(--space-lg);
+      background: none; border: 0; color: var(--color-muted); cursor: pointer;
+      font-size: var(--text-base); font-weight: 600; white-space: nowrap; position: relative;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn-desktop.active { color: var(--color-ink); background: var(--color-paper-3); }
+    .nav-btn-desktop.active::after { content: ""; position: absolute; left: var(--space-lg); right: var(--space-lg); bottom: 0; height: 2px; background: var(--color-accent); }
+    .tools { display: flex; gap: var(--space-2xs); }
+    .icon-btn {
+      width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+      background: none; border: 0; color: var(--color-ink-2); cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .icon-btn:active { transform: translateY(1px); }
+    #mobileTitle { display: none; }
+
+    /* CONTENUTO */
+    main { flex: 1; min-height: 0; overflow-y: auto; overflow-x: clip; padding: var(--space-lg) var(--space-lg) calc(var(--nav-h) + var(--safe-b) + var(--space-2xl)); }
+    .wrap { max-width: var(--measure); margin: 0 auto; }
+    .page-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: var(--space-md); padding: var(--space-sm) 0 var(--space-xl); }
+    .page-title {
+      font-family: var(--font-display); font-weight: 200; font-size: var(--text-3xl);
+      text-transform: uppercase; line-height: 1; letter-spacing: -0.005em;
+      overflow-wrap: break-word; min-width: 0; text-wrap: balance;
+    }
+    .section { margin-bottom: var(--space-3xl); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-lg); }
+    .section-title { font-size: var(--text-md); font-weight: 600; line-height: 1.25; }
+    .panel { background: var(--color-paper-2); color: var(--color-ink); border: var(--rule-hair) solid var(--color-rule); padding: var(--space-lg); }
+
+    /* MODULO */
+    .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-lg) var(--space-md); }
+    .span-2 { grid-column: 1 / -1; }
+    .label { display: block; font-size: var(--text-sm); color: var(--color-ink-2); margin-bottom: var(--space-xs); }
+    .field, .input {
+      display: block; width: 100%; min-height: var(--field-h);
+      background: var(--color-paper); color: var(--color-ink);
+      border: var(--rule-hair) solid var(--color-muted); border-radius: 0;
+      padding: 0 var(--space-md); font-size: var(--text-lg); font-weight: 600;
+      font-variant-numeric: tabular-nums; outline: none;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .field.text { font-size: var(--text-md); font-weight: 400; }
+    .input { min-height: var(--ctl-h); font-size: var(--text-base); font-weight: 400; }
+    .field::placeholder, .input::placeholder { color: var(--color-muted); font-weight: 400; }
+    .field:hover, .input:hover { border-color: var(--color-ink-2); }
+    .field:focus-visible, .input:focus-visible { outline: 2px solid var(--color-focus); }
+    .field:disabled, .input:disabled { opacity: 0.55; cursor: not-allowed; }
+    input[type="date"].field { font-size: var(--text-md); }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
+    .hint { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .extras { margin-top: var(--space-lg); display: grid; gap: var(--space-lg); }
+
+    .segmented { display: grid; grid-template-columns: 1fr 1fr; border: var(--rule-hair) solid var(--color-rule-strong); }
+    .seg {
+      min-height: var(--ctl-h); background: none; border: 0; cursor: pointer;
+      color: var(--color-muted); font-size: var(--text-base); font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg + .seg { border-left: var(--rule-hair) solid var(--color-rule-strong); }
+    .seg.active { background: var(--color-paper-4); color: var(--color-ink); }
+    .seg.active-warn { background: var(--color-paper-4); color: var(--color-accent); }
+
+    .link-btn {
+      justify-self: start; display: inline-flex; align-items: center; gap: var(--space-sm);
+      min-height: var(--ctl-h); background: none; border: 0; cursor: pointer;
+      color: var(--color-ink); font-size: var(--text-base); font-weight: 600; white-space: nowrap;
+      text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 4px;
+      transition: text-decoration-color var(--dur-micro) var(--ease-out);
+    }
+
+    /* anteprima: due cifre sottili, la firma della schermata */
+    .preview {
+      margin-top: var(--space-xl);
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+    .preview > div { padding: var(--space-lg) var(--space-lg) var(--space-lg) 0; min-width: 0; }
+    .preview > div + div { border-left: var(--rule-hair) solid var(--color-rule); padding-left: var(--space-lg); }
+    .figure-label { display: block; font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-xs); }
+    .figure {
+      display: block; font-family: var(--font-display); font-weight: 200; font-size: var(--text-figure);
+      line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: break-word; min-width: 0;
+    }
+    .note-box {
+      margin-top: var(--space-lg); padding: var(--space-md) var(--space-lg);
+      border: var(--rule-hair) solid var(--color-accent); color: var(--color-ink);
+      font-size: var(--text-base);
+    }
+
+    /* PULSANTI */
+    .btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm);
+      min-height: var(--ctl-h); padding: 0 var(--space-xl);
+      border: var(--rule-hair) solid var(--color-rule-strong); border-radius: 0;
+      background: transparent; color: var(--color-ink);
+      font-size: var(--text-base); font-weight: 600; line-height: 1.2; white-space: nowrap; cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .btn.block { width: 100%; }
+    .btn.lg { min-height: var(--field-h); font-size: var(--text-md); }
+    .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+    .btn-primary.confirm { background: var(--color-paper); border-color: var(--color-accent); color: var(--color-accent); }
+    .btn-danger { background: var(--color-danger-fill); border-color: var(--color-danger-fill); color: var(--color-danger-ink); }
+    .btn-quiet { color: var(--color-ink-2); }
+    .btn-row { display: flex; gap: var(--space-sm); }
+    .btn-row > .btn { flex: 1; }
+    .submit-wrap { margin-top: var(--space-xl); }
+
+    @media (hover: hover) {
+      .btn:hover:not(:disabled) { border-color: var(--color-ink-2); background: var(--color-paper-3); }
+      .btn-primary:hover:not(:disabled) { background: var(--color-accent-hover); border-color: var(--color-accent-hover); }
+      .btn-primary.confirm:hover:not(:disabled) { background: var(--color-paper-3); }
+      .btn-danger:hover:not(:disabled) { background: var(--color-bad); border-color: var(--color-bad); color: var(--color-accent-ink); }
+      .icon-btn:hover, .nav-btn-desktop:hover { color: var(--color-ink); background: var(--color-paper-3); }
+      .seg:hover { color: var(--color-ink); }
+      .link-btn:hover { text-decoration-color: var(--color-accent); }
+    }
+
+    /* CIFRE (cruscotto e dettaglio anno): cifre sotto filetti, niente riquadri */
+    .figures {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+    .stat {
+      padding: var(--space-lg) var(--space-md) var(--space-lg) 0; min-width: 0;
+      border-bottom: var(--rule-hair) solid var(--color-rule);
+    }
+    .stat:nth-child(2n) { border-left: var(--rule-hair) solid var(--color-rule); padding-left: var(--space-lg); }
+    .stat-label { display: block; font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-xs); line-height: 1.3; }
+    .stat-value {
+      display: block; font-family: var(--font-display); font-weight: 200; font-size: var(--text-2xl);
+      line-height: 1.02; font-variant-numeric: tabular-nums; overflow-wrap: break-word; min-width: 0;
+    }
+    .figures.big .stat-value { font-size: var(--text-2xl); font-variant-numeric: tabular-nums; }
+    .stat-sub { display: block; font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-xs); }
+    .figures .msg { grid-column: 1 / -1; }
+
+    .skeleton { display: block; background: var(--color-paper-3); }
+    .skeleton.line { height: 12px; width: 6rem; }
+    .skeleton.num { height: 28px; width: 8rem; margin-top: var(--space-sm); }
+    .pulse { animation: pulse 1.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+
+    .year-select { width: auto; min-width: 7rem; font-weight: 600; cursor: pointer; appearance: none; -webkit-appearance: none; padding-right: var(--space-2xl);
+      background-image: linear-gradient(45deg, transparent 50%, var(--color-muted) 50%), linear-gradient(135deg, var(--color-muted) 50%, transparent 50%);
+      background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+    .year-select option { background: var(--color-paper-2); color: var(--color-ink); }
+
+    .charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); margin-top: var(--space-2xl); }
+    .chart-title { font-size: var(--text-base); font-weight: 600; margin-bottom: var(--space-md); }
+    .chart-box { position: relative; width: 100%; height: 18rem; }
+    .chart-box.short { height: 16rem; }
+
+    /* STORICO */
+    .month-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-lg);
+      padding: var(--space-xl) 0 var(--space-sm);
+    }
+    .month-head:first-child { padding-top: 0; }
+    .month-name { font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); text-transform: uppercase; line-height: 1; }
+    .month-totals { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+    .month-totals b { color: var(--color-ink-2); font-weight: 600; }
+
+    .rec {
+      background: var(--color-paper-2); color: var(--color-ink);
+      border: var(--rule-hair) solid var(--color-rule);
+      padding: var(--space-lg); margin-bottom: var(--space-sm);
+    }
+    .rec.latest { border-color: var(--color-accent); }
+    .rec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-md); margin-bottom: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+    .rec-date { display: flex; align-items: center; gap: var(--space-md); font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .tag { display: inline-flex; align-items: center; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-accent); }
+    .eff { display: inline-flex; align-items: center; gap: var(--space-xs); white-space: nowrap; font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .eff-good { color: var(--color-good); }
+    .eff-bad { color: var(--color-bad); }
+    .eff-mid { color: var(--color-ink); }
+    .eff-none, .eff-partial { color: var(--color-muted); }
+    .rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); }
+    .rec-grid dt { font-size: var(--text-sm); color: var(--color-muted); }
+    .rec-grid dd { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .rec-extra { margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); font-size: var(--text-base); display: flex; flex-direction: column; gap: var(--space-2xs); }
+    .rec-extra .dist { font-weight: 600; }
+    .rec-extra .nota { color: var(--color-muted); }
+    .rec-actions { display: flex; gap: var(--space-sm); margin-top: var(--space-lg); }
+    .rec-actions .btn { flex: 1; }
+
+    .pager { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-top: var(--space-xl); }
+    #page-indicator { font-size: var(--text-sm); color: var(--color-muted); text-align: center; font-variant-numeric: tabular-nums; }
+    .export { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-sm); margin-top: var(--space-lg); }
+
+    .msg { text-align: center; padding: var(--space-2xl) var(--space-lg); color: var(--color-muted); }
+    .msg .msg-title { color: var(--color-bad); font-weight: 600; font-size: var(--text-md); margin-bottom: var(--space-xs); }
+    .msg .btn-row { justify-content: center; margin-top: var(--space-lg); }
+    .msg .btn-row > .btn { flex: 0 1 auto; }
+
+    /* FOGLIO (impostazioni, modifica, eliminazione) */
+    .sheet-overlay { position: fixed; inset: 0; z-index: var(--z-sheet); display: flex; align-items: flex-end; justify-content: center; background: var(--color-scrim); }
+    .sheet {
+      width: 100%; max-height: 92dvh; overflow-y: auto;
+      background: var(--color-paper-2); color: var(--color-ink);
+      border-top: var(--rule-hair) solid var(--color-rule-strong);
+      padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) + var(--safe-b));
+      animation: sheetIn var(--dur-short) var(--ease-out);
+    }
+    @keyframes sheetIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); margin-bottom: var(--space-sm); }
+    .sheet-title { font-size: var(--text-lg); font-weight: 600; line-height: 1.2; }
+    .sheet-sub { font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-lg); }
+    .sheet .form-grid { margin-top: var(--space-md); }
+    .sheet .field { min-height: 48px; font-size: var(--text-md); }
+    .sheet .btn-row { margin-top: var(--space-xl); }
+    .sheet-loading { padding: var(--space-3xl) 0; text-align: center; color: var(--color-muted); }
+    .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md) var(--space-lg); padding: var(--space-md) 0; border-top: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule); margin-top: var(--space-md); }
+    .summary dt { font-size: var(--text-sm); color: var(--color-muted); }
+    .summary dd { font-size: var(--text-md); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .warn-text { margin-top: var(--space-md); color: var(--color-muted); }
+
+    /* AVVISI */
+    #toastHost {
+      position: fixed; left: 0; right: 0; z-index: var(--z-toast);
+      bottom: calc(var(--nav-h) + var(--safe-b) + var(--space-md));
+      display: flex; flex-direction: column; align-items: center; gap: var(--space-sm);
+      padding: 0 var(--space-lg); pointer-events: none;
+    }
+    .toast {
+      max-width: 28rem; pointer-events: auto;
+      background: var(--color-ink); color: var(--color-paper);
+      padding: var(--space-md) var(--space-lg); font-weight: 600; font-size: var(--text-base);
+      animation: toastIn var(--dur-short) var(--ease-out);
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .toast.warn { background: var(--color-accent); color: var(--color-accent-ink); }
+    .toast.error { background: var(--color-danger-fill); color: var(--color-danger-ink); }
+    .toast.out { opacity: 0; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* NAVIGAZIONE IN BASSO (telefono) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-nav);
+      display: flex; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
+      background: var(--color-bar); color: var(--color-ink); border-top: var(--rule-hair) solid var(--color-rule);
+    }
+    .nav-btn-mobile {
+      flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-xs);
+      background: none; border: 0; color: var(--color-muted); cursor: pointer;
+      font-size: var(--text-xs); font-weight: 600;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+    .nav-btn-mobile .ic { width: 24px; height: 24px; }
+    .nav-btn-mobile.active { color: var(--color-ink); }
+    .nav-btn-mobile.active::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; background: var(--color-accent); }
+
+    @media (min-width: 640px) {
+      main { padding-left: var(--space-xl); padding-right: var(--space-xl); }
+      .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .stat:nth-child(2n) { border-left: 0; padding-left: 0; }
+      .stat + .stat { border-left: var(--rule-hair) solid var(--color-rule); padding-left: var(--space-lg); }
+      .stat:nth-child(4n + 1) { border-left: 0; padding-left: 0; }
+      .rec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .sheet-overlay { align-items: center; padding: var(--space-xl); }
+      .sheet { max-width: 30rem; border: var(--rule-hair) solid var(--color-rule-strong); }
+      .page-title { font-size: 3.2rem; }
+      .figures.big .stat-value { font-size: var(--text-figure); }
+    }
+
+    @media (min-width: 768px) {
+      .tabs-desktop { display: flex; }
+      .bottom-nav { display: none; }
+      main { padding-bottom: var(--space-2xl); }
+      #toastHost { bottom: var(--space-2xl); }
+      .new-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-2xl); align-items: start; }
+      .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .charts .wide { grid-column: 1 / -1; }
+      .chart-box { height: 20rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+      .spinning { animation: spin 1.6s linear infinite !important; }
+      .btn:active, .icon-btn:active { transform: none; }
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased h-[100dvh] flex flex-col overflow-hidden">
+<body>
 
-  <!-- TOP NAV (Solo Desktop) -->
-  <div class="hidden md:flex bg-white shadow-sm p-4 justify-center items-center space-x-4 z-10">
-    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mr-6">Gestione<span class="text-blue-600">Consumi</span></h1>
-    <button onclick="switchTab('inserisci')" id="nav-desktop-inserisci" class="nav-btn-desktop px-6 py-2.5 rounded-2xl font-bold text-lg text-slate-500 hover:bg-slate-50 transition-all">Inserisci</button>
-    <button onclick="switchTab('cruscotto')" id="nav-desktop-cruscotto" class="nav-btn-desktop px-6 py-2.5 rounded-2xl font-bold text-lg text-slate-500 hover:bg-slate-50 transition-all">Cruscotto</button>
-    <button onclick="switchTab('storico')" id="nav-desktop-storico" class="nav-btn-desktop px-6 py-2.5 rounded-2xl font-bold text-lg text-slate-500 hover:bg-slate-50 transition-all">Storico</button>
-    <button onclick="openConfigSheet()" aria-label="Impostazioni API" class="p-2.5 text-slate-400 hover:text-blue-600 rounded-full transition-colors">
-      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-    </button>
-    <button onclick="loadData(true)" aria-label="Aggiorna dati" class="p-2.5 text-slate-400 hover:text-blue-600 rounded-full transition-colors">
-      <svg class="refresh-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0018.4 17M18.4 9A8 8 0 005.6 7"></path></svg>
-    </button>
-  </div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 14l4-4M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+      <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+      <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    </defs>
+  </svg>
 
-  <!-- HEADER MOBILE -->
-  <div class="md:hidden bg-white shadow-sm z-10 top-safe">
-    <div class="px-4 py-2.5 flex items-center justify-between">
-      <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Gestione<span class="text-blue-600">Consumi</span></h1>
-      <div class="flex items-center gap-1">
-        <span id="mobileTitle" class="text-sm font-bold uppercase tracking-widest text-slate-400 mr-1">Nuovo</span>
-        <button onclick="openConfigSheet()" aria-label="Impostazioni API" class="p-2 text-slate-400 active:text-blue-600 rounded-full">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-        </button>
-        <button onclick="loadData(true)" aria-label="Aggiorna dati" class="p-2 -mr-2 text-slate-400 active:text-blue-600 rounded-full">
-          <svg class="refresh-icon w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h5M20 20v-5h-5M5.6 15A8 8 0 0018.4 17M18.4 9A8 8 0 005.6 7"></path></svg>
-        </button>
+  <!-- TESTATA -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="wordmark">
+        <svg class="ic" aria-hidden="true"><use href="#i-fuel"/></svg>
+        <h1>Consumi</h1>
+      </div>
+      <nav class="tabs-desktop" aria-label="Sezioni">
+        <button type="button" onclick="switchTab('inserisci')" id="nav-desktop-inserisci" class="nav-btn-desktop">Nuovo</button>
+        <button type="button" onclick="switchTab('cruscotto')" id="nav-desktop-cruscotto" class="nav-btn-desktop">Cruscotto</button>
+        <button type="button" onclick="switchTab('storico')" id="nav-desktop-storico" class="nav-btn-desktop">Storico</button>
+      </nav>
+      <span id="mobileTitle">Nuovo</span>
+      <div class="tools">
+        <button type="button" onclick="openConfigSheet()" aria-label="Impostazioni API" title="Impostazioni API" class="icon-btn"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></button>
+        <button type="button" onclick="loadData(true)" aria-label="Aggiorna dati" title="Aggiorna dati" class="icon-btn"><svg class="ic refresh-icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- AREA CONTENUTO PRINCIPALE -->
-  <main class="flex-1 overflow-y-auto w-full p-3 sm:p-5 main-pad">
-    <div class="w-full max-w-5xl mx-auto">
+  <main>
+    <div class="wrap">
 
     <!-- VISTA: INSERISCI -->
-    <div id="view-inserisci" class="view-section space-y-4">
-      <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 md:px-6 md:py-5 border-b border-slate-100">
-          <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-            <svg class="w-7 h-7 md:w-8 md:h-8 mr-2.5 md:mr-3 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-            Nuovo Rifornimento
-          </h2>
+    <section id="view-inserisci" class="view-section" aria-labelledby="t-inserisci">
+      <div class="page-head"><h2 class="page-title" id="t-inserisci">Nuovo rifornimento</h2></div>
+
+      <form id="fuelForm" onsubmit="submitForm(event)" class="panel" style="max-width: 40rem" autocomplete="off" novalidate>
+        <div class="form-grid">
+          <div class="span-2">
+            <label for="data" class="label">Data</label>
+            <input type="date" id="data" required enterkeyhint="next" class="field">
+          </div>
+          <div class="span-2">
+            <label for="km_totali" class="label">Km totali sul contachilometri</label>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" id="km_totali" required placeholder="15000" autocomplete="off" enterkeyhint="next" class="field">
+            <p id="kmHint" class="hint hidden"></p>
+          </div>
+          <div>
+            <label for="litri_carburante" class="label">Litri</label>
+            <input type="text" inputmode="decimal" id="litri_carburante" required placeholder="15,5" autocomplete="off" enterkeyhint="next" class="field">
+          </div>
+          <div>
+            <label for="prezzo_litro" class="label">Prezzo al litro (€)</label>
+            <input type="text" inputmode="decimal" id="prezzo_litro" required placeholder="1,859" autocomplete="off" enterkeyhint="done" class="field">
+          </div>
         </div>
-        <form id="fuelForm" onsubmit="submitForm(event)" class="p-4 md:p-6 space-y-4 md:space-y-6" autocomplete="off" novalidate>
-          <div class="grid grid-cols-2 gap-3 md:gap-6">
-            <div class="col-span-2">
-              <label for="data" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Data</label>
-              <input type="date" id="data" required enterkeyhint="next" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-bold focus:bg-white focus:border-blue-500 outline-none transition-colors">
+
+        <!-- Extra: tipo, distributore, note -->
+        <div id="extrasBox" class="extras hidden">
+          <div id="tipoRow" class="hidden">
+            <span class="label">Tipo di rifornimento</span>
+            <div class="segmented" role="group" aria-label="Tipo rifornimento">
+              <button type="button" id="tipoPieno" onclick="setTipo('Pieno')" class="seg">Pieno</button>
+              <button type="button" id="tipoParziale" onclick="setTipo('Parziale')" class="seg">Parziale</button>
             </div>
-            <div class="col-span-2">
-              <label for="km_totali" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Km Totali</label>
-              <input type="text" inputmode="numeric" pattern="[0-9]*" id="km_totali" required placeholder="Es. 15000" autocomplete="off" enterkeyhint="next" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-bold focus:bg-white focus:border-blue-500 outline-none transition-colors">
-              <p id="kmHint" class="hidden mt-1.5 text-base text-slate-500 font-medium"></p>
+            <p id="tipoHint" class="hint hidden">Con un parziale l’efficienza non si calcola: la calcola il prossimo pieno sull’intero ciclo.</p>
+          </div>
+          <button type="button" id="detailsBtn" onclick="toggleDetails()" class="link-btn hidden">Aggiungi distributore e note</button>
+          <div id="detailsBox" class="extras hidden" style="margin-top:0">
+            <div id="distRow" class="hidden">
+              <label for="distributore" class="label">Distributore</label>
+              <input type="text" id="distributore" list="distList" maxlength="80" placeholder="Eni via Roma" autocomplete="off" enterkeyhint="next" class="field text">
+              <datalist id="distList"></datalist>
             </div>
-            <div>
-              <label for="litri_carburante" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Litri</label>
-              <input type="text" inputmode="decimal" id="litri_carburante" required placeholder="Es. 15,5" autocomplete="off" enterkeyhint="next" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-bold focus:bg-white focus:border-blue-500 outline-none transition-colors">
-            </div>
-            <div>
-              <label for="prezzo_litro" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Prezzo/L (€)</label>
-              <input type="text" inputmode="decimal" id="prezzo_litro" required placeholder="Es. 1,859" autocomplete="off" enterkeyhint="done" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-bold focus:bg-white focus:border-blue-500 outline-none transition-colors">
+            <div id="noteRow" class="hidden">
+              <label for="note" class="label">Note</label>
+              <input type="text" id="note" maxlength="300" placeholder="Facoltative" autocomplete="off" enterkeyhint="done" class="field text">
             </div>
           </div>
+        </div>
 
-          <!-- Extra: tipo, distributore, note -->
-          <div id="extrasBox" class="hidden space-y-3">
-            <div id="tipoRow" class="hidden">
-              <span class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tipo rifornimento</span>
-              <div class="grid grid-cols-2 gap-2" role="group" aria-label="Tipo rifornimento">
-                <button type="button" id="tipoPieno" onclick="setTipo('Pieno')" class="py-3.5 rounded-xl border font-bold text-lg transition-colors">Pieno</button>
-                <button type="button" id="tipoParziale" onclick="setTipo('Parziale')" class="py-3.5 rounded-xl border font-bold text-lg transition-colors">Parziale</button>
-              </div>
-              <p id="tipoHint" class="hidden mt-1.5 text-base text-slate-500 font-medium">Parziale: non calcolo l'efficienza, il prossimo pieno la calcolerà sull'intero ciclo.</p>
-            </div>
-            <button type="button" id="detailsBtn" onclick="toggleDetails()" class="hidden text-base font-bold text-blue-600 py-2">+ Distributore e note</button>
-            <div id="detailsBox" class="hidden space-y-3">
-              <div id="distRow" class="hidden">
-                <label for="distributore" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Distributore</label>
-                <input type="text" id="distributore" list="distList" maxlength="80" placeholder="Es. Eni Via Roma" autocomplete="off" enterkeyhint="next" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-semibold focus:bg-white focus:border-blue-500 outline-none transition-colors">
-                <datalist id="distList"></datalist>
-              </div>
-              <div id="noteRow" class="hidden">
-                <label for="note" class="block text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-1.5">Note</label>
-                <input type="text" id="note" maxlength="300" placeholder="Facoltative" autocomplete="off" enterkeyhint="done" class="field block w-full rounded-xl md:rounded-2xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 md:p-5 font-semibold focus:bg-white focus:border-blue-500 outline-none transition-colors">
-              </div>
-            </div>
+        <!-- Anteprima mentre scrivi -->
+        <div id="previewBox" class="preview hidden" aria-live="polite">
+          <div>
+            <span class="figure-label">Costo totale</span>
+            <span id="prevCosto" class="figure"></span>
           </div>
-
-          <!-- Anteprima live -->
-          <div id="previewBox" class="hidden rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <span class="block text-sm font-bold text-blue-400 uppercase tracking-wider">Costo totale</span>
-                <span id="prevCosto" class="text-2xl font-extrabold text-blue-700">—</span>
-              </div>
-              <div>
-                <span class="block text-sm font-bold text-blue-400 uppercase tracking-wider">Efficienza stimata</span>
-                <span id="prevEff" class="text-2xl font-extrabold text-blue-700">—</span>
-              </div>
-            </div>
+          <div>
+            <span class="figure-label">Efficienza stimata</span>
+            <span id="prevEff" class="figure"></span>
           </div>
+        </div>
 
-          <!-- Avviso km -->
-          <div id="kmWarning" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-base font-semibold text-amber-800"></div>
+        <div id="kmWarning" class="note-box hidden" role="alert"></div>
 
-          <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-4 rounded-xl md:rounded-2xl font-bold text-xl md:text-2xl shadow-lg shadow-blue-500/30 hover:bg-blue-700 active:scale-[0.98] transition-all flex justify-center items-center">
-            Salva Dati
-          </button>
-        </form>
-      </div>
-    </div>
+        <div class="submit-wrap">
+          <button type="submit" id="submitBtn" class="btn btn-primary block lg">Salva rifornimento</button>
+        </div>
+      </form>
+    </section>
 
     <!-- VISTA: CRUSCOTTO -->
-    <div id="view-cruscotto" class="view-section hidden space-y-4 md:space-y-6">
-      <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 md:px-6 md:py-5 border-b border-slate-100">
-          <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-            <svg class="w-7 h-7 md:w-8 md:h-8 mr-2.5 md:mr-3 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z"></path></svg>
-            Statistiche
-          </h2>
-        </div>
-        <div class="p-3 md:p-6 bg-slate-50/50">
-          <div id="kpiContainer" class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 md:gap-5"></div>
-        </div>
+    <section id="view-cruscotto" class="view-section hidden" aria-labelledby="t-cruscotto">
+      <div class="page-head"><h2 class="page-title" id="t-cruscotto">Cruscotto</h2></div>
+
+      <div class="section">
+        <h3 class="section-title" style="margin-bottom: var(--space-md)">Dall’inizio</h3>
+        <div id="kpiContainer" class="figures big"></div>
       </div>
 
-      <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 md:px-6 md:py-5 border-b border-slate-100 flex items-center justify-between gap-3">
-          <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-            <svg class="w-7 h-7 md:w-8 md:h-8 mr-2.5 md:mr-3 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-            Andamento
-          </h2>
-          <select id="yearSelect" onchange="updateChartsYear()" aria-label="Anno" class="bg-white border border-slate-300 text-slate-700 py-2 px-3 md:py-3 md:px-5 rounded-xl font-bold text-lg md:text-xl shadow-sm outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 cursor-pointer">
+      <div class="section">
+        <div class="section-head">
+          <h3 id="statsTitle" class="section-title">Dettaglio anno</h3>
+          <select id="yearSelect" onchange="updateChartsYear()" aria-label="Anno" class="input year-select">
             <option value="">…</option>
           </select>
         </div>
-        <div class="p-3 md:p-6 bg-slate-50/50 border-b border-slate-100">
-          <h3 id="statsTitle" class="text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-2 md:mb-4">Dettaglio anno</h3>
-          <div id="statsContainer" class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 md:gap-5"></div>
-        </div>
-        <div class="p-3 md:p-6 bg-white grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10">
+        <div id="statsContainer" class="figures"></div>
+
+        <div class="charts">
           <div>
-            <h3 class="text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-2 md:mb-4 text-center">Prezzo vs Efficienza</h3>
-            <div class="relative h-72 md:h-80 w-full"><canvas id="chart1"></canvas></div>
+            <h4 class="chart-title">Prezzo al litro ed efficienza</h4>
+            <div class="chart-box"><canvas id="chart1" role="img" aria-label="Grafico di prezzo al litro ed efficienza"></canvas></div>
           </div>
-          <hr class="lg:hidden border-slate-200">
           <div>
-            <h3 class="text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-2 md:mb-4 text-center">Consumo vs Costo/Km</h3>
-            <div class="relative h-72 md:h-80 w-full"><canvas id="chart2"></canvas></div>
+            <h4 class="chart-title">Consumo e costo al km</h4>
+            <div class="chart-box"><canvas id="chart2" role="img" aria-label="Grafico di consumo e costo al km"></canvas></div>
           </div>
-          <hr class="lg:hidden border-slate-200">
-          <div class="lg:col-span-2">
-            <h3 class="text-sm md:text-base font-bold text-slate-500 uppercase tracking-wider mb-2 md:mb-4 text-center">Spesa mensile (€)</h3>
-            <div class="relative h-64 md:h-72 w-full"><canvas id="chart3"></canvas></div>
+          <div class="wide">
+            <h4 class="chart-title">Spesa per mese</h4>
+            <div class="chart-box short"><canvas id="chart3" role="img" aria-label="Grafico della spesa mensile"></canvas></div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- VISTA: STORICO -->
-    <div id="view-storico" class="view-section hidden space-y-4">
-      <div class="bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 md:px-6 md:py-5 border-b border-slate-100">
-          <h2 class="text-2xl font-bold text-slate-800 flex items-center">
-            <svg class="w-7 h-7 md:w-8 md:h-8 mr-2.5 md:mr-3 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            Cronologia
-          </h2>
-        </div>
+    <section id="view-storico" class="view-section hidden" aria-labelledby="t-storico">
+      <div class="page-head"><h2 class="page-title" id="t-storico">Storico</h2></div>
 
-        <div class="p-3 md:p-6 bg-slate-50/50">
-          <div id="historyContainer" class="space-y-3 md:space-y-5"></div>
+      <div id="historyContainer"></div>
 
-          <div class="mt-5 md:mt-8 flex justify-between items-center gap-2">
-            <button onclick="changePage(-1)" id="btn-prev" class="px-4 py-3 md:px-6 md:py-4 bg-white border border-slate-300 rounded-xl font-bold text-lg md:text-xl text-slate-600 shadow-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-all">&larr; Indietro</button>
-            <span id="page-indicator" class="font-bold text-slate-500 text-sm md:text-base uppercase tracking-wider text-center">Pag. 1 di 1</span>
-            <button onclick="changePage(1)" id="btn-next" class="px-4 py-3 md:px-6 md:py-4 bg-white border border-slate-300 rounded-xl font-bold text-lg md:text-xl text-slate-600 shadow-sm active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-all">Avanti &rarr;</button>
-          </div>
-
-          <div class="mt-4 grid grid-cols-2 gap-2">
-            <button onclick="exportCsv()" class="py-3 bg-white border border-slate-300 rounded-xl font-bold text-base text-slate-600 shadow-sm active:scale-95 transition-all">Esporta CSV</button>
-            <button onclick="copyCsv()" class="py-3 bg-white border border-slate-300 rounded-xl font-bold text-base text-slate-600 shadow-sm active:scale-95 transition-all">Copia CSV</button>
-          </div>
-        </div>
+      <div class="pager">
+        <button type="button" onclick="changePage(-1)" id="btn-prev" class="btn" aria-label="Pagina precedente"><svg class="ic sm" aria-hidden="true"><use href="#i-chev-left"/></svg>Più recenti</button>
+        <span id="page-indicator">Pagina 1 di 1</span>
+        <button type="button" onclick="changePage(1)" id="btn-next" class="btn" aria-label="Pagina successiva">Meno recenti<svg class="ic sm" aria-hidden="true"><use href="#i-chev-right"/></svg></button>
       </div>
-    </div>
+
+      <div class="export">
+        <button type="button" onclick="exportCsv()" class="btn btn-quiet"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Esporta CSV</button>
+        <button type="button" onclick="copyCsv()" class="btn btn-quiet"><svg class="ic sm" aria-hidden="true"><use href="#i-copy"/></svg>Copia CSV</button>
+      </div>
+    </section>
 
     </div>
   </main>
 
-  <!-- BOTTOM SHEET (Modifica / Elimina / Configurazione API) -->
-  <div id="sheet" class="hidden fixed inset-0 z-[70] flex items-end md:items-center justify-center bg-black/50" onmousedown="if(event.target===this)closeSheet()">
-    <div id="sheetBody" class="sheet-in bg-white w-full md:max-w-md rounded-t-3xl md:rounded-3xl px-5 pt-5 sheet-safe max-h-[92dvh] overflow-y-auto shadow-2xl"></div>
+  <!-- FOGLIO (Modifica / Elimina / Configurazione API) -->
+  <div id="sheet" class="sheet-overlay hidden" onmousedown="if(event.target===this)closeSheet()">
+    <div id="sheetBody" class="sheet" role="dialog" aria-modal="true"></div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toastHost" class="fixed left-0 right-0 z-[80] flex justify-center px-4 pointer-events-none"></div>
+  <!-- AVVISI -->
+  <div id="toastHost" aria-live="polite"></div>
 
-  <!-- BOTTOM NAV (Solo Mobile) -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-50 nav-safe" aria-label="Navigazione principale">
-    <div class="flex justify-around items-center">
-      <button onclick="switchTab('inserisci')" id="nav-mobile-inserisci" aria-label="Nuovo rifornimento" class="nav-btn-mobile flex-1 py-2.5 flex flex-col items-center justify-center text-blue-600 transition-colors active:bg-slate-50">
-        <svg class="w-7 h-7 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
-        <span class="text-[13px] font-extrabold uppercase tracking-wider">Nuovo</span>
-      </button>
-      <button onclick="switchTab('cruscotto')" id="nav-mobile-cruscotto" aria-label="Dashboard" class="nav-btn-mobile flex-1 py-2.5 flex flex-col items-center justify-center text-slate-400 transition-colors active:bg-slate-50">
-        <svg class="w-7 h-7 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-        <span class="text-[13px] font-extrabold uppercase tracking-wider">Dashboard</span>
-      </button>
-      <button onclick="switchTab('storico')" id="nav-mobile-storico" aria-label="Storico" class="nav-btn-mobile flex-1 py-2.5 flex flex-col items-center justify-center text-slate-400 transition-colors active:bg-slate-50">
-        <svg class="w-7 h-7 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-        <span class="text-[13px] font-extrabold uppercase tracking-wider">Storico</span>
-      </button>
-    </div>
+  <!-- NAVIGAZIONE IN BASSO (telefono) -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button type="button" onclick="switchTab('inserisci')" id="nav-mobile-inserisci" class="nav-btn-mobile">
+      <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Nuovo</span>
+    </button>
+    <button type="button" onclick="switchTab('cruscotto')" id="nav-mobile-cruscotto" class="nav-btn-mobile">
+      <svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg><span>Cruscotto</span>
+    </button>
+    <button type="button" onclick="switchTab('storico')" id="nav-mobile-storico" class="nav-btn-mobile">
+      <svg class="ic" aria-hidden="true"><use href="#i-list"/></svg><span>Storico</span>
+    </button>
   </nav>
 
   <script>
@@ -303,6 +623,9 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       });
     }
+
+    const ic = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
     // ---------- Wrapper API REST ----------
     const API_URL_KEY = 'consumi_api_url';
@@ -353,15 +676,13 @@
 
     function showToast(msg, type) {
       const host = document.getElementById('toastHost');
-      const colors = type === 'error' ? 'bg-red-600' : (type === 'warn' ? 'bg-amber-500' : 'bg-slate-900');
       const t = document.createElement('div');
-      t.setAttribute('role', 'status');
-      t.className = `toast-in ${colors} text-white px-5 py-3 rounded-2xl shadow-xl font-semibold text-lg max-w-md pointer-events-auto mb-2`;
+      t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      t.className = 'toast' + (type === 'error' ? ' error' : (type === 'warn' ? ' warn' : ''));
       t.textContent = msg;
       host.appendChild(t);
       setTimeout(() => {
-        t.style.transition = 'opacity .25s';
-        t.style.opacity = '0';
+        t.classList.add('out');
         setTimeout(() => t.remove(), 260);
       }, type === 'error' ? 5000 : 2600);
     }
@@ -381,7 +702,7 @@
     let sortedHistory = [];
     let currentPage = 1;
     const itemsPerPage = 8;
-    const TAB_TITLES = { inserisci: 'Nuovo', cruscotto: 'Dashboard', storico: 'Storico' };
+    const TAB_TITLES = { inserisci: 'Nuovo', cruscotto: 'Cruscotto', storico: 'Storico' };
 
     // ---------- Navigazione ----------
     function switchTab(tabName) {
@@ -389,29 +710,11 @@
       document.getElementById('view-' + tabName).classList.remove('hidden');
       document.getElementById('mobileTitle').textContent = TAB_TITLES[tabName] || '';
 
-      document.querySelectorAll('.nav-btn-desktop').forEach(el => {
-        el.classList.remove('bg-slate-800', 'text-white', 'shadow-md');
-        el.classList.add('text-slate-500');
+      document.querySelectorAll('.nav-btn-desktop, .nav-btn-mobile').forEach(el => {
+        const on = el.id === 'nav-desktop-' + tabName || el.id === 'nav-mobile-' + tabName;
+        el.classList.toggle('active', on);
+        if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
       });
-      const activeDesktop = document.getElementById('nav-desktop-' + tabName);
-      if (activeDesktop) {
-        activeDesktop.classList.add('bg-slate-800', 'text-white', 'shadow-md');
-        activeDesktop.classList.remove('text-slate-500');
-      }
-
-      document.querySelectorAll('.nav-btn-mobile').forEach(el => {
-        el.classList.remove('text-blue-600', 'text-indigo-500', 'text-emerald-500');
-        el.classList.add('text-slate-400');
-        el.querySelector('svg').setAttribute('stroke-width', '2');
-      });
-      const activeMobile = document.getElementById('nav-mobile-' + tabName);
-      if (activeMobile) {
-        activeMobile.classList.remove('text-slate-400');
-        activeMobile.querySelector('svg').setAttribute('stroke-width', '2.5');
-        if (tabName === 'inserisci') activeMobile.classList.add('text-blue-600');
-        if (tabName === 'cruscotto') activeMobile.classList.add('text-indigo-500');
-        if (tabName === 'storico') activeMobile.classList.add('text-emerald-500');
-      }
 
       document.querySelector('main').scrollTo({ top: 0 });
       if (tabName === 'cruscotto' && globalHistoricalData.length > 0) updateChartsYear();
@@ -425,28 +728,28 @@
       kpi.innerHTML = '';
       for (let i = 0; i < 8; i++) {
         const d = document.createElement('div');
-        d.className = 'bg-white p-3 md:p-6 rounded-2xl border border-slate-200 animate-pulse';
-        d.innerHTML = '<div class="h-3 w-20 bg-slate-200 rounded"></div><div class="h-7 w-24 bg-slate-200 rounded mt-3"></div>';
+        d.className = 'stat pulse';
+        d.innerHTML = '<span class="skeleton line"></span><span class="skeleton num"></span>';
         kpi.appendChild(d);
       }
       const hist = document.getElementById('historyContainer');
       hist.innerHTML = '';
       for (let i = 0; i < 3; i++) {
         const d = document.createElement('div');
-        d.className = 'bg-white p-4 rounded-2xl border border-slate-200 animate-pulse';
-        d.innerHTML = '<div class="h-5 w-28 bg-slate-200 rounded"></div><div class="grid grid-cols-2 gap-3 mt-4"><div class="h-8 bg-slate-200 rounded"></div><div class="h-8 bg-slate-200 rounded"></div></div>';
+        d.className = 'rec pulse';
+        d.innerHTML = '<span class="skeleton line"></span><span class="skeleton num"></span><span class="skeleton num"></span>';
         hist.appendChild(d);
       }
     }
 
     function showLoadError(message) {
       const html = `
-        <div class="col-span-full text-center py-6">
-          <p class="text-lg font-semibold text-red-600 mb-2">Impossibile caricare i dati</p>
-          <p class="text-base text-slate-500 mb-4">${esc(message || '')}</p>
-          <div class="flex justify-center gap-2">
-            <button onclick="openConfigSheet()" class="px-5 py-3 bg-slate-200 text-slate-800 rounded-xl font-bold text-base active:scale-95 transition-all">Impostazioni API</button>
-            <button onclick="loadData(true)" class="px-5 py-3 bg-blue-600 text-white rounded-xl font-bold text-base active:scale-95 transition-all">Riprova</button>
+        <div class="msg">
+          <p class="msg-title">Impossibile caricare i dati</p>
+          <p>${esc(message || '')}</p>
+          <div class="btn-row">
+            <button type="button" onclick="openConfigSheet()" class="btn">Impostazioni API</button>
+            <button type="button" onclick="loadData(true)" class="btn btn-primary">${ic('refresh', 'sm')}Riprova</button>
           </div>
         </div>`;
       document.getElementById('kpiContainer').innerHTML = html;
@@ -464,7 +767,7 @@
       try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(r)); } catch (e) {}
     }
     function setRefreshing(on) {
-      document.querySelectorAll('.refresh-icon').forEach(el => el.classList.toggle('animate-spin', on));
+      document.querySelectorAll('.refresh-icon').forEach(el => el.classList.toggle('spinning', on));
     }
 
     function applyResponse(response) {
@@ -495,11 +798,10 @@
     }
 
     function effBadgeClass(e) {
-      const base = 'whitespace-nowrap text-lg md:text-xl font-bold px-3 py-1.5 rounded-xl ';
-      if (avgEff === null || isNaN(e) || e <= 0) return base + 'text-slate-500 bg-slate-100';
-      if (e >= avgEff * 1.03) return base + 'text-emerald-600 bg-emerald-50';
-      if (e <= avgEff * 0.97) return base + 'text-red-600 bg-red-50';
-      return base + 'text-amber-700 bg-amber-50';
+      if (avgEff === null || isNaN(e) || e <= 0) return 'eff eff-none';
+      if (e >= avgEff * 1.03) return 'eff eff-good';
+      if (e <= avgEff * 0.97) return 'eff eff-bad';
+      return 'eff eff-mid';
     }
 
     function monthTotals(key) {
@@ -520,11 +822,11 @@
       const name = MESI_LUNGHI[parseInt(parts[1], 10) - 1] || key;
       const t = monthTotals(key);
       const el = document.createElement('div');
-      el.className = 'flex flex-wrap items-baseline justify-between gap-x-3 px-1 pt-2';
+      el.className = 'month-head';
       el.innerHTML =
-        '<span class="text-base md:text-lg font-extrabold text-slate-700 uppercase tracking-wider">' + name + ' ' + parts[0] + '</span>' +
-        '<span class="text-sm md:text-base font-semibold text-slate-500">' + fmtEur(t.spesa) + ' · ' +
-        t.litri.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' L · ' + t.n + (t.n === 1 ? ' pieno' : ' pieni') + '</span>';
+        '<h3 class="month-name">' + name + ' ' + parts[0] + '</h3>' +
+        '<div class="month-totals"><span><b>' + fmtEur(t.spesa) + '</b></span><span>' +
+        t.litri.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' L</span><span>' + t.n + (t.n === 1 ? ' rifornimento' : ' rifornimenti') + '</span></div>';
       return el;
     }
 
@@ -551,7 +853,7 @@
         const response = await apiCall('getData', { force: force === true });
         applyResponse(response);
         writeLocalCache(response);
-        if (force === true) showToast('Dati aggiornati ✓');
+        if (force === true) showToast('Dati aggiornati');
       } catch (error) {
         console.error(error);
         if (!hadData) showLoadError(error && error.message);
@@ -602,12 +904,9 @@
     }
 
     function styleTipoButtons(pieno, parz, tipo) {
-      const on = ['bg-blue-600', 'text-white', 'border-blue-600'];
-      const onWarn = ['bg-amber-500', 'text-white', 'border-amber-500'];
-      const off = ['bg-slate-50', 'text-slate-600', 'border-slate-200'];
-      [pieno, parz].forEach(b => b.classList.remove(...on, ...onWarn, ...off));
-      pieno.classList.add(...(tipo === 'Pieno' ? on : off));
-      parz.classList.add(...(tipo === 'Parziale' ? onWarn : off));
+      [pieno, parz].forEach(b => b.classList.remove('active', 'active-warn'));
+      if (tipo === 'Pieno') pieno.classList.add('active');
+      if (tipo === 'Parziale') parz.classList.add('active-warn');
       pieno.setAttribute('aria-pressed', tipo === 'Pieno');
       parz.setAttribute('aria-pressed', tipo === 'Parziale');
     }
@@ -623,7 +922,7 @@
       const box = document.getElementById('detailsBox');
       const btn = document.getElementById('detailsBtn');
       const open = box.classList.toggle('hidden') === false;
-      btn.textContent = open ? '– Nascondi dettagli' : '+ Distributore e note';
+      btn.textContent = open ? 'Nascondi distributore e note' : 'Aggiungi distributore e note';
     }
 
     function applyExtrasUI() {
@@ -695,7 +994,7 @@
       kmWarned = false;
       resetSubmitLabel();
       if (!isNaN(km) && lastKm !== null && km <= lastKm) {
-        warn.textContent = 'Attenzione: i km inseriti (' + km.toLocaleString('it-IT') + ') sono pari o inferiori all\'ultimo rifornimento (' + lastKm.toLocaleString('it-IT') + ').';
+        warn.textContent = 'I km inseriti (' + km.toLocaleString('it-IT') + ') sono pari o inferiori all’ultimo rifornimento (' + lastKm.toLocaleString('it-IT') + '). Controlla il contachilometri.';
         warn.classList.remove('hidden');
       } else {
         warn.classList.add('hidden');
@@ -709,18 +1008,19 @@
     function resetSubmitLabel() {
       const btn = document.getElementById('submitBtn');
       if (btn.disabled) return;
-      btn.textContent = 'Salva Dati';
-      btn.classList.remove('bg-amber-500', 'hover:bg-amber-600');
-      btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+      btn.textContent = 'Salva rifornimento';
+      btn.classList.remove('confirm');
     }
 
     // ---------- KPI ----------
     function createStatCard(key, displayVal) {
       const div = document.createElement('div');
-      div.className = 'bg-white p-3 md:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-center min-w-0';
+      div.className = 'stat';
+      const label = String(key).trim();
+      const nice = label === label.toUpperCase() ? label.charAt(0) + label.slice(1).toLowerCase() : label;
       div.innerHTML = `
-        <span class="text-[13px] md:text-sm font-bold text-slate-500 uppercase tracking-wide leading-tight">${key}</span>
-        <span class="text-2xl md:text-4xl font-extrabold text-slate-800 mt-1.5 md:mt-3 break-words leading-tight">${displayVal}</span>
+        <span class="stat-label">${esc(nice)}</span>
+        <span class="stat-value">${displayVal}</span>
       `;
       return div;
     }
@@ -752,7 +1052,7 @@
       const container = document.getElementById('kpiContainer');
       container.innerHTML = '';
       if (!kpi || Object.keys(kpi).length === 0) {
-        container.innerHTML = '<div class="col-span-full text-center text-slate-500 py-6 font-medium">Nessuna statistica disponibile</div>';
+        container.innerHTML = '<div class="msg">Nessuna statistica disponibile</div>';
         return;
       }
 
@@ -776,8 +1076,8 @@
       container.innerHTML = '';
 
       if (sortedHistory.length === 0) {
-        container.innerHTML = '<div class="text-lg text-slate-500 font-medium text-center py-8">Nessun dato disponibile</div>';
-        document.getElementById('page-indicator').innerText = 'Pag. 1 di 1';
+        container.innerHTML = '<div class="msg">Nessun rifornimento registrato. Il primo lo aggiungi da Nuovo.</div>';
+        document.getElementById('page-indicator').innerText = 'Pagina 1 di 1';
         document.getElementById('btn-prev').disabled = true;
         document.getElementById('btn-next').disabled = true;
         return;
@@ -812,55 +1112,39 @@
         const prezzo = formatValue('Prezzo', getVal('Prezzo/Litro (€)'));
 
         const isLatest = (currentPage === 1 && index === 0);
-        const cardClass = isLatest ? 'bg-white border-2 border-emerald-400 shadow-md' : 'bg-white border border-slate-200 shadow-sm';
-        const badge = isLatest ? `<span class="bg-emerald-100 text-emerald-700 text-[13px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider ml-2">Ultimo</span>` : '';
+        const badge = isLatest ? `<span class="tag">Ultimo</span>` : '';
 
         const actions = isLatest ? `
-          <div class="flex gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button onclick="openEdit()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-lg active:scale-95 transition-all">Modifica</button>
-            <button onclick="openDelete()" class="flex-1 py-3 rounded-xl bg-red-50 text-red-600 font-bold text-lg active:scale-95 transition-all">Elimina</button>
+          <div class="rec-actions">
+            <button type="button" onclick="openEdit()" class="btn">${ic('edit', 'sm')}Modifica</button>
+            <button type="button" onclick="openDelete()" class="btn">${ic('trash', 'sm')}Elimina</button>
           </div>` : '';
 
-        const card = document.createElement('div');
-        card.className = `${cardClass} p-4 md:p-6 rounded-2xl flex flex-col w-full`;
+        const card = document.createElement('article');
+        card.className = 'rec' + (isLatest ? ' latest' : '');
         card.innerHTML = `
-          <div class="flex flex-wrap justify-between items-center gap-x-2 gap-y-2 mb-3 border-b border-slate-100 pb-3">
-            <div class="flex items-center">
-              <span class="text-xl md:text-2xl font-extrabold text-slate-800">${dataStr}</span>
-              ${badge}
-            </div>
+          <div class="rec-head">
+            <div class="rec-date"><time datetime="${esc(rawDate)}">${esc(dataStr)}</time>${badge}</div>
             ${partial
-              ? '<span class="whitespace-nowrap text-lg md:text-xl font-bold px-3 py-1.5 rounded-xl text-amber-700 bg-amber-50">Parziale</span>'
+              ? '<span class="eff eff-partial">Parziale</span>'
               : '<span class="' + effClass + '">' + efficienza + '</span>'}
           </div>
-          <div class="grid grid-cols-2 gap-x-4 gap-y-3">
-            <div>
-              <span class="block text-[13px] md:text-sm font-bold text-slate-400 uppercase tracking-wider">Km Percorsi</span>
-              <span class="text-xl md:text-2xl font-bold text-slate-700">${km}</span>
-            </div>
-            <div>
-              <span class="block text-[13px] md:text-sm font-bold text-slate-400 uppercase tracking-wider">Litri</span>
-              <span class="text-xl md:text-2xl font-bold text-slate-700">${litri}</span>
-            </div>
-            <div>
-              <span class="block text-[13px] md:text-sm font-bold text-slate-400 uppercase tracking-wider">Costo Totale</span>
-              <span class="text-xl md:text-2xl font-bold text-slate-700">${costo}</span>
-            </div>
-            <div>
-              <span class="block text-[13px] md:text-sm font-bold text-slate-400 uppercase tracking-wider">Prezzo/Litro</span>
-              <span class="text-xl md:text-2xl font-bold text-slate-700">${prezzo}</span>
-            </div>
-          </div>
+          <dl class="rec-grid">
+            <div><dt>Km percorsi</dt><dd>${km}</dd></div>
+            <div><dt>Litri</dt><dd>${litri}</dd></div>
+            <div><dt>Costo totale</dt><dd>${costo}</dd></div>
+            <div><dt>Prezzo al litro</dt><dd>${prezzo}</dd></div>
+          </dl>
           ${(dist || note) ? `
-          <div class="mt-3 pt-3 border-t border-slate-100 text-base leading-snug">
-            ${dist ? `<span class="font-bold text-slate-700">${esc(dist)}</span>` : ''}${(dist && note) ? ' · ' : ''}${note ? `<span class="text-slate-500">${esc(note)}</span>` : ''}
+          <div class="rec-extra">
+            ${dist ? `<span class="dist">${esc(dist)}</span>` : ''}${note ? `<span class="nota">${esc(note)}</span>` : ''}
           </div>` : ''}
           ${actions}
         `;
         container.appendChild(card);
       });
 
-      document.getElementById('page-indicator').innerText = `Pag. ${currentPage} di ${totalPages}`;
+      document.getElementById('page-indicator').innerText = `Pagina ${currentPage} di ${totalPages}`;
       document.getElementById('btn-prev').disabled = (currentPage === 1);
       document.getElementById('btn-next').disabled = (currentPage === totalPages);
     }
@@ -920,7 +1204,8 @@
       if (chartData.length === 0) return;
 
       const m = isMobile();
-      const tick = m ? 13 : 14, title = m ? 14 : 16, legend = m ? 14 : 16, lw = m ? 3 : 4, pr = m ? 3 : 4;
+      const tick = 13, title = 14, legend = 14, lw = m ? 2 : 2.5, pr = m ? 2 : 3;
+      const C = { accent: cssVar('--color-accent'), bar: cssVar('--color-chart-bar'), ink2: cssVar('--color-ink-2'), muted: cssVar('--color-muted') };
 
       const labels = chartData.map(row => {
         const d = row['Data'];
@@ -946,7 +1231,7 @@
       const xAxis = { ticks: { font: { size: tick }, maxTicksLimit: m ? 6 : 12, maxRotation: 0, autoSkip: true } };
       const baseOptions = {
         responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-        plugins: { legend: { position: 'top', labels: { font: { size: legend, weight: 'bold' }, boxWidth: m ? 12 : 40, padding: m ? 10 : 14 } } }
+        plugins: { legend: { position: 'top', align: 'start', labels: { font: { size: legend, weight: '600' }, boxWidth: 12, boxHeight: 12, padding: 12 } } }
       };
 
       myChart1 = new Chart(document.getElementById('chart1').getContext('2d'), {
@@ -954,14 +1239,14 @@
         data: {
           labels,
           datasets: [
-            { label: 'Prezzo/L (€)', data: prezzoLitro, backgroundColor: 'rgba(59, 130, 246, 0.7)', borderRadius: 6, yAxisID: 'y', order: 2 },
-            { label: 'Efficienza (km/L)', data: efficienza, type: 'line', borderColor: 'rgba(16, 185, 129, 1)', backgroundColor: 'rgba(16, 185, 129, 1)', borderWidth: lw, tension: 0.4, pointRadius: pr, yAxisID: 'y1', order: 1 }
+            { label: 'Prezzo al litro (€)', data: prezzoLitro, backgroundColor: C.bar, borderRadius: 0, yAxisID: 'y', order: 2 },
+            { label: 'Efficienza (km/L)', data: efficienza, type: 'line', borderColor: C.accent, backgroundColor: C.accent, borderWidth: lw, tension: 0.3, pointRadius: pr, yAxisID: 'y1', order: 1 }
           ]
         },
         options: Object.assign({}, baseOptions, {
           scales: {
-            y: { type: 'linear', position: 'left', title: { display: !m, text: '€ / L', font: { size: title, weight: 'bold' } }, ticks: { font: { size: tick } } },
-            y1: { type: 'linear', position: 'right', title: { display: !m, text: 'km / L', font: { size: title, weight: 'bold' } }, ticks: { font: { size: tick } }, grid: { drawOnChartArea: false } },
+            y: { type: 'linear', position: 'left', title: { display: !m, text: '€ / L', font: { size: title } }, ticks: { font: { size: tick } } },
+            y1: { type: 'linear', position: 'right', title: { display: !m, text: 'km / L', font: { size: title } }, ticks: { font: { size: tick } }, grid: { drawOnChartArea: false } },
             x: xAxis
           }
         })
@@ -972,27 +1257,26 @@
         data: {
           labels,
           datasets: [
-            { label: 'Consumo (L/100km)', data: consumo, borderColor: 'rgba(249, 115, 22, 1)', backgroundColor: 'rgba(249, 115, 22, 1)', borderWidth: lw, tension: 0.4, pointRadius: pr, yAxisID: 'y' },
-            { label: 'Costo/Km (€)', data: costoKm, borderColor: 'rgba(239, 68, 68, 1)', backgroundColor: 'rgba(239, 68, 68, 1)', borderWidth: lw, tension: 0.4, pointRadius: pr, yAxisID: 'y1' }
+            { label: 'Consumo (L/100 km)', data: consumo, borderColor: C.accent, backgroundColor: C.accent, borderWidth: lw, tension: 0.3, pointRadius: pr, yAxisID: 'y' },
+            { label: 'Costo al km (€)', data: costoKm, borderColor: C.ink2, backgroundColor: C.ink2, borderWidth: lw, borderDash: [6, 4], tension: 0.3, pointRadius: pr, yAxisID: 'y1' }
           ]
         },
         options: Object.assign({}, baseOptions, {
           scales: {
-            y: { type: 'linear', position: 'left', title: { display: !m, text: 'L / 100km', font: { size: title, weight: 'bold' } }, ticks: { font: { size: tick } } },
-            y1: { type: 'linear', position: 'right', title: { display: !m, text: '€ / km', font: { size: title, weight: 'bold' } }, ticks: { font: { size: tick } }, grid: { drawOnChartArea: false } },
+            y: { type: 'linear', position: 'left', title: { display: !m, text: 'L / 100 km', font: { size: title } }, ticks: { font: { size: tick } } },
+            y1: { type: 'linear', position: 'right', title: { display: !m, text: '€ / km', font: { size: title } }, ticks: { font: { size: tick } }, grid: { drawOnChartArea: false } },
             x: xAxis
           }
         })
       });
     }
 
-    function isDarkTheme() {
-      try { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return false; }
-    }
+    function isDarkTheme() { return true; }
     function applyChartTheme() {
-      const dark = isDarkTheme();
-      Chart.defaults.color = dark ? '#94a3b8' : '#64748b';
-      Chart.defaults.borderColor = dark ? 'rgba(148,163,184,0.18)' : 'rgba(0,0,0,0.08)';
+      if (typeof Chart === 'undefined') return;
+      Chart.defaults.color = cssVar('--color-muted');
+      Chart.defaults.borderColor = cssVar('--color-chart-grid');
+      Chart.defaults.font.family = cssVar('--font-body');
     }
     try {
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
@@ -1042,7 +1326,7 @@
 
     function renderStats(rows, year) {
       const c = document.getElementById('statsContainer');
-      document.getElementById('statsTitle').textContent = 'Dettaglio ' + year;
+      document.getElementById('statsTitle').textContent = 'Anno ' + year;
       c.innerHTML = '';
       const s = computeStats(rows);
       const dash = '—';
@@ -1053,8 +1337,8 @@
         ['Litri totali', s.litri.toLocaleString('it-IT', { maximumFractionDigits: 1 }) + ' L'],
         ['Autonomia media / pieno', s.autonomia !== null ? Math.round(s.autonomia).toLocaleString('it-IT') + ' km' : dash],
         ['Giorni tra rifornimenti', s.giorniTra !== null ? s.giorniTra.toFixed(1).replace('.', ',') + ' gg' : dash],
-        ['Miglior efficienza', s.best ? s.best.v.toFixed(2).replace('.', ',') + ' km/L' + (fmtDM(s.best.d) ? ' · ' + fmtDM(s.best.d) : '') : dash],
-        ['Peggior efficienza', s.worst ? s.worst.v.toFixed(2).replace('.', ',') + ' km/L' + (fmtDM(s.worst.d) ? ' · ' + fmtDM(s.worst.d) : '') : dash]
+        ['Miglior efficienza', s.best ? s.best.v.toFixed(2).replace('.', ',') + ' km/L' + (fmtDM(s.best.d) ? '<span class="stat-sub">il ' + fmtDM(s.best.d) + '</span>' : '') : dash],
+        ['Peggior efficienza', s.worst ? s.worst.v.toFixed(2).replace('.', ',') + ' km/L' + (fmtDM(s.worst.d) ? '<span class="stat-sub">il ' + fmtDM(s.worst.d) + '</span>' : '') : dash]
       ];
       cards.forEach(x => c.appendChild(createStatCard(x[0], x[1])));
     }
@@ -1076,7 +1360,7 @@
         type: 'bar',
         data: {
           labels: MESI_BREVI,
-          datasets: [{ label: 'Spesa (€)', data, backgroundColor: 'rgba(99, 102, 241, 0.75)', borderRadius: 6 }]
+          datasets: [{ label: 'Spesa (€)', data, backgroundColor: cssVar('--color-chart-bar'), hoverBackgroundColor: cssVar('--color-accent'), borderRadius: 0 }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
@@ -1085,8 +1369,8 @@
             tooltip: { callbacks: { label: ctx => ' ' + fmtEur(ctx.parsed.y) } }
           },
           scales: {
-            y: { beginAtZero: true, ticks: { font: { size: m ? 13 : 14 }, callback: v => v + ' €' } },
-            x: { ticks: { font: { size: m ? 12 : 14 }, maxRotation: 0, autoSkip: false } }
+            y: { beginAtZero: true, ticks: { font: { size: 13 }, callback: v => v + ' €' } },
+            x: { ticks: { font: { size: m ? 12 : 13 }, maxRotation: 0, autoSkip: false } }
           }
         }
       });
@@ -1121,17 +1405,15 @@
       if (lastKm !== null && km <= lastKm && !kmWarned) {
         kmWarned = true;
         btn.textContent = 'Salva comunque';
-        btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-        btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+        btn.classList.add('confirm');
         showToast('Km non coerenti: tocca di nuovo per confermare', 'warn');
         buzz(60);
         return;
       }
 
-      btn.innerHTML = '<span class="animate-pulse">Salvataggio...</span>';
+      btn.textContent = 'Salvataggio…';
       btn.disabled = true;
-      btn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'bg-blue-600');
-      btn.classList.add('bg-blue-400');
+      btn.classList.remove('confirm');
 
       const formData = { data: dataVal, km_totali: kmVal, litri_carburante: litriVal, prezzo_litro: prezzoVal };
       if (extras.tipo) formData.tipo = currentTipo;
@@ -1151,25 +1433,28 @@
         document.getElementById('previewBox').classList.add('hidden');
 
         buzz(40);
-        showToast('Rifornimento salvato ✓');
+        showToast('Rifornimento salvato');
         switchTab('cruscotto');
         loadData(true);
       } catch (error) {
         buzz(120);
         showToast('Errore salvataggio: ' + (error.message || 'riprova'), 'error');
       } finally {
-        btn.textContent = 'Salva Dati';
+        btn.textContent = 'Salva rifornimento';
         btn.disabled = false;
-        btn.classList.remove('bg-blue-400', 'bg-amber-500');
-        btn.classList.add('bg-blue-600');
       }
     }
 
     // ---------- Bottom Sheet (Configurazione API, Modifica, Elimina) ----------
     let sheetRecord = null;
-    const CLOSE_ICON = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"></path></svg>';
-    const FIELD_CLASS = 'field block w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 font-bold focus:bg-white focus:border-blue-500 outline-none transition-colors';
-    const LABEL_CLASS = 'block text-sm font-bold text-slate-500 uppercase tracking-wider mb-1.5';
+    const CLOSE_ICON = '<svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>';
+    const FIELD_CLASS = 'field';
+    const LABEL_CLASS = 'label';
+    const sheetHead = title => `
+        <div class="sheet-head">
+          <h3 class="sheet-title" id="sheetTitle">${title}</h3>
+          <button type="button" onclick="closeSheet()" aria-label="Chiudi" class="icon-btn" style="margin:-10px -10px 0 0">${CLOSE_ICON}</button>
+        </div>`;
 
     function esc(s) {
       return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1178,7 +1463,9 @@
       return (n === null || n === undefined || n === '') ? '' : String(n).replace('.', ',');
     }
     function showSheet(html) {
-      document.getElementById('sheetBody').innerHTML = html;
+      const body = document.getElementById('sheetBody');
+      body.innerHTML = html;
+      if (document.getElementById('sheetTitle')) body.setAttribute('aria-labelledby', 'sheetTitle'); else body.removeAttribute('aria-labelledby');
       document.getElementById('sheet').classList.remove('hidden');
     }
     function closeSheet() {
@@ -1190,24 +1477,21 @@
     function openConfigSheet() {
       const cfg = getApiConfig();
       showSheet(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-2xl font-extrabold text-slate-800">Connessione Server</h3>
-          <button onclick="closeSheet()" aria-label="Chiudi" class="p-2 -mr-2 text-slate-400 active:text-slate-600">${CLOSE_ICON}</button>
-        </div>
-        <p class="text-sm text-slate-500 mb-4">Salvati solo nella memoria locale di questo dispositivo.</p>
-        <div class="space-y-4">
+        ${sheetHead('Connessione al server')}
+        <p class="sheet-sub">Salvati solo nella memoria locale di questo dispositivo.</p>
+        <div class="extras" style="margin-top:0">
           <div>
-            <label for="cfg_url" class="${LABEL_CLASS}">URL Web App (/exec)</label>
-            <input type="url" id="cfg_url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" class="block w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 text-base font-semibold focus:bg-white focus:border-blue-500 outline-none">
+            <label for="cfg_url" class="label">URL della Web App (/exec)</label>
+            <input type="url" id="cfg_url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" class="input">
           </div>
           <div>
-            <label for="cfg_token" class="${LABEL_CLASS}">Token Segreto API</label>
-            <input type="password" id="cfg_token" value="${esc(cfg.token)}" placeholder="Token impostato in code.gs" autocomplete="off" class="block w-full rounded-xl border-slate-200 bg-slate-50 shadow-sm border px-4 py-3 text-base font-semibold focus:bg-white focus:border-blue-500 outline-none">
+            <label for="cfg_token" class="label">Token segreto API</label>
+            <input type="password" id="cfg_token" value="${esc(cfg.token)}" placeholder="Il token impostato in code.gs" autocomplete="off" class="input">
           </div>
         </div>
-        <div class="flex gap-3 mt-5">
-          <button onclick="closeSheet()" class="flex-1 py-3.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-lg active:scale-95 transition-all">Chiudi</button>
-          <button onclick="saveConfigSheet()" class="flex-1 py-3.5 rounded-xl bg-blue-600 text-white font-bold text-lg shadow-lg shadow-blue-500/30 active:scale-95 transition-all">Salva e Connetti</button>
+        <div class="btn-row">
+          <button type="button" onclick="closeSheet()" class="btn">Chiudi</button>
+          <button type="button" onclick="saveConfigSheet()" class="btn btn-primary">Salva e connetti</button>
         </div>
       `);
     }
@@ -1228,7 +1512,7 @@
     }
 
     async function fetchLastRecord(onOk) {
-      showSheet('<div class="py-12 text-center text-slate-500 font-semibold animate-pulse">Carico ultimo rifornimento…</div>');
+      showSheet('<div class="sheet-loading pulse">Carico l’ultimo rifornimento…</div>');
       try {
         const rec = await apiCall('getLast');
         if (!rec) {
@@ -1255,17 +1539,14 @@
 
     function renderEditSheet(rec) {
       showSheet(`
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-2xl font-extrabold text-slate-800">Modifica ultimo rifornimento</h3>
-          <button onclick="closeSheet()" aria-label="Chiudi" class="p-2 -mr-2 text-slate-400 active:text-slate-600">${CLOSE_ICON}</button>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="col-span-2">
+        ${sheetHead('Modifica l’ultimo rifornimento')}
+        <div class="form-grid">
+          <div class="span-2">
             <label for="ed_data" class="${LABEL_CLASS}">Data</label>
             <input type="date" id="ed_data" value="${esc(rec.data)}" class="${FIELD_CLASS}">
           </div>
-          <div class="col-span-2">
-            <label for="ed_km" class="${LABEL_CLASS}">Km Totali</label>
+          <div class="span-2">
+            <label for="ed_km" class="${LABEL_CLASS}">Km totali</label>
             <input type="text" inputmode="numeric" pattern="[0-9]*" id="ed_km" value="${esc(numToInput(rec.km))}" autocomplete="off" class="${FIELD_CLASS}">
           </div>
           <div>
@@ -1273,32 +1554,32 @@
             <input type="text" inputmode="decimal" id="ed_litri" value="${esc(numToInput(rec.litri))}" autocomplete="off" class="${FIELD_CLASS}">
           </div>
           <div>
-            <label for="ed_prezzo" class="${LABEL_CLASS}">Prezzo/L (€)</label>
+            <label for="ed_prezzo" class="${LABEL_CLASS}">Prezzo al litro (€)</label>
             <input type="text" inputmode="decimal" id="ed_prezzo" value="${esc(numToInput(rec.prezzo))}" autocomplete="off" class="${FIELD_CLASS}">
           </div>
           ${extras.tipo ? `
-          <div class="col-span-2">
+          <div class="span-2">
             <span class="${LABEL_CLASS}">Tipo</span>
-            <div class="grid grid-cols-2 gap-2" role="group" aria-label="Tipo rifornimento">
-              <button type="button" id="ed_tipoPieno" onclick="setEdTipo('Pieno')" class="py-3.5 rounded-xl border font-bold text-lg transition-colors">Pieno</button>
-              <button type="button" id="ed_tipoParz" onclick="setEdTipo('Parziale')" class="py-3.5 rounded-xl border font-bold text-lg transition-colors">Parziale</button>
+            <div class="segmented" role="group" aria-label="Tipo rifornimento">
+              <button type="button" id="ed_tipoPieno" onclick="setEdTipo('Pieno')" class="seg">Pieno</button>
+              <button type="button" id="ed_tipoParz" onclick="setEdTipo('Parziale')" class="seg">Parziale</button>
             </div>
           </div>` : ''}
           ${extras.distributore ? `
-          <div class="col-span-2">
+          <div class="span-2">
             <label for="ed_dist" class="${LABEL_CLASS}">Distributore</label>
-            <input type="text" id="ed_dist" maxlength="80" value="${esc(rec.distributore || '')}" list="distList" autocomplete="off" class="${FIELD_CLASS}">
+            <input type="text" id="ed_dist" maxlength="80" value="${esc(rec.distributore || '')}" list="distList" autocomplete="off" class="${FIELD_CLASS} text">
           </div>` : ''}
           ${extras.note ? `
-          <div class="col-span-2">
+          <div class="span-2">
             <label for="ed_note" class="${LABEL_CLASS}">Note</label>
-            <input type="text" id="ed_note" maxlength="300" value="${esc(rec.note || '')}" autocomplete="off" class="${FIELD_CLASS}">
+            <input type="text" id="ed_note" maxlength="300" value="${esc(rec.note || '')}" autocomplete="off" class="${FIELD_CLASS} text">
           </div>` : ''}
         </div>
-        <div id="ed_warn" class="hidden mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-3 text-base font-semibold text-amber-800"></div>
-        <div class="flex gap-3 mt-5">
-          <button onclick="closeSheet()" class="flex-1 py-3.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-lg active:scale-95 transition-all">Annulla</button>
-          <button id="ed_save" onclick="saveEdit()" class="flex-1 py-3.5 rounded-xl bg-blue-600 text-white font-bold text-lg shadow-lg shadow-blue-500/30 active:scale-95 transition-all">Salva</button>
+        <div id="ed_warn" class="note-box hidden" role="alert"></div>
+        <div class="btn-row">
+          <button type="button" onclick="closeSheet()" class="btn">Annulla</button>
+          <button type="button" id="ed_save" onclick="saveEdit()" class="btn btn-primary">Salva</button>
         </div>
       `);
       document.getElementById('ed_km').addEventListener('input', checkEditKm);
@@ -1312,7 +1593,7 @@
       const km = parseNum(document.getElementById('ed_km').value);
       const prev = sheetRecord.prevKm;
       if (prev !== null && prev !== undefined && !isNaN(km) && km <= prev) {
-        warn.textContent = 'Attenzione: i km (' + km.toLocaleString('it-IT') + ') sono pari o inferiori al rifornimento precedente (' + Number(prev).toLocaleString('it-IT') + ').';
+        warn.textContent = 'I km (' + km.toLocaleString('it-IT') + ') sono pari o inferiori al rifornimento precedente (' + Number(prev).toLocaleString('it-IT') + ').';
         warn.classList.remove('hidden');
       } else {
         warn.classList.add('hidden');
@@ -1336,7 +1617,7 @@
       const expected = { row: sheetRecord.row, km: sheetRecord.km };
       const btn = document.getElementById('ed_save');
       btn.disabled = true;
-      btn.textContent = 'Salvataggio...';
+      btn.textContent = 'Salvataggio…';
 
       const payload = { data, km_totali: kmV, litri_carburante: litriV, prezzo_litro: prezzoV };
       if (extras.tipo) payload.tipo = edTipo;
@@ -1347,7 +1628,7 @@
         await apiCall('updateLast', { formData: payload, expected });
         closeSheet();
         buzz(40);
-        showToast('Rifornimento aggiornato ✓');
+        showToast('Rifornimento aggiornato');
         loadData(true);
       } catch (err) {
         btn.disabled = false;
@@ -1361,20 +1642,17 @@
       const litri = Number(rec.litri);
       const prezzo = Number(rec.prezzo);
       showSheet(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-2xl font-extrabold text-slate-800">Eliminare l'ultimo rifornimento?</h3>
-          <button onclick="closeSheet()" aria-label="Chiudi" class="p-2 -mr-2 text-slate-400 active:text-slate-600">${CLOSE_ICON}</button>
-        </div>
-        <div class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 grid grid-cols-2 gap-3">
-          <div><span class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider">Data</span><span class="text-xl font-bold text-slate-700">${esc(formatDateIT(rec.data))}</span></div>
-          <div><span class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider">Km totali</span><span class="text-xl font-bold text-slate-700">${isNaN(Number(rec.km)) ? esc(rec.km) : Number(rec.km).toLocaleString('it-IT')}</span></div>
-          <div><span class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider">Litri</span><span class="text-xl font-bold text-slate-700">${isNaN(litri) ? esc(rec.litri) : litri.toLocaleString('it-IT')}</span></div>
-          <div><span class="block text-[13px] font-bold text-slate-400 uppercase tracking-wider">Prezzo/L</span><span class="text-xl font-bold text-slate-700">${isNaN(prezzo) ? esc(rec.prezzo) : prezzo.toFixed(3).replace('.', ',') + ' €'}</span></div>
-        </div>
-        <p class="mt-3 text-base text-slate-500 font-medium">La riga viene svuotata nel foglio. Dall'app non si può annullare.</p>
-        <div class="flex gap-3 mt-5">
-          <button onclick="closeSheet()" class="flex-1 py-3.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-lg active:scale-95 transition-all">Annulla</button>
-          <button id="del_confirm" onclick="confirmDelete()" class="flex-1 py-3.5 rounded-xl bg-red-600 text-white font-bold text-lg shadow-lg shadow-red-500/30 active:scale-95 transition-all">Elimina</button>
+        ${sheetHead('Eliminare l’ultimo rifornimento?')}
+        <dl class="summary">
+          <div><dt>Data</dt><dd>${esc(formatDateIT(rec.data))}</dd></div>
+          <div><dt>Km totali</dt><dd>${isNaN(Number(rec.km)) ? esc(rec.km) : Number(rec.km).toLocaleString('it-IT')}</dd></div>
+          <div><dt>Litri</dt><dd>${isNaN(litri) ? esc(rec.litri) : litri.toLocaleString('it-IT')}</dd></div>
+          <div><dt>Prezzo al litro</dt><dd>${isNaN(prezzo) ? esc(rec.prezzo) : prezzo.toFixed(3).replace('.', ',') + ' €'}</dd></div>
+        </dl>
+        <p class="warn-text">La riga viene svuotata nel foglio. Dall’app non si può annullare.</p>
+        <div class="btn-row">
+          <button type="button" onclick="closeSheet()" class="btn">Annulla</button>
+          <button type="button" id="del_confirm" onclick="confirmDelete()" class="btn btn-danger">${ic('trash', 'sm')}Elimina</button>
         </div>
       `);
     }
@@ -1384,7 +1662,7 @@
       const expected = { row: sheetRecord.row, km: sheetRecord.km };
       const btn = document.getElementById('del_confirm');
       btn.disabled = true;
-      btn.textContent = 'Elimino...';
+      btn.textContent = 'Elimino…';
 
       try {
         await apiCall('deleteLast', { expected });
